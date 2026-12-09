@@ -8,7 +8,7 @@ and post-install setup + verification.
 
 ## Prerequisites
 
-- A Frappe **v15** bench with `frappe` and `hrms` installed.
+- A Frappe **v15** bench with `frappe`, `erpnext` and `hrms` installed (HRMS requires ERPNext).
 - Python ≥ 3.10, Node ≥ 18, MariaDB 10.6+, Redis.
 - This repo pushed to `https://github.com/vishnu14377/HR-Management-system.git`
   (that's where `bench get-app` pulls the `racedog_hr` app from).
@@ -35,7 +35,7 @@ the **dev container** flow and inside it:
 
 ```bash
 bench init --frappe-branch version-15 frappe-bench && cd frappe-bench
-bench new-site racedog.localhost --admin-password admin --mariadb-root-password root
+bench new-site racedog.localhost --admin-password <admin-password> --mariadb-root-password <mariadb-root-password>
 
 # HRMS (use your fork so customizations track one HRMS source)
 bench get-app --branch version-15 hrms https://github.com/vishnu14377/hrms.git
@@ -55,9 +55,9 @@ bench start   # http://racedog.localhost:8000
 
 ---
 
-## Option B — Production self-host on a VPS (the plan's chosen path)
+## Option B — Production self-host on a VPS
 
-Baseline VM: **≥ 4 GB RAM / 2 vCPU** (8 GB comfortable at 25–100 users), Ubuntu 22.04+.
+Baseline VM: **≥ 4 GB RAM / 2 vCPU** (8 GB gives more headroom), Ubuntu 22.04+.
 
 ```bash
 # 1. Provision the bench (frappe_docker production compose or a bare-metal bench).
@@ -80,7 +80,7 @@ bench --site racedog.example.com install-app racedog_hr
 bench --site racedog.example.com migrate
 ```
 
-**Self-host go-live obligations (from the plan — do these before real data):**
+**Self-host go-live obligations (do these before entering real data):**
 
 ```bash
 # Automated nightly backup incl. files, pushed OFF the box (S3/rclone/etc.)
@@ -97,7 +97,8 @@ bench --site racedog.example.com --force restore /path/to/backup.sql.gz --with-p
 
 1. **Assign roles** to your users (Users → each user → Roles):
    `Recruiter`, `Bench Sales`, `Recruiting Manager`, `Account Manager`.
-   Managers/HR who should see rates need `Recruiting Manager` or `HR Manager`.
+   Users who should see rates need `Recruiting Manager` (read/write) or `Account Manager`
+   (read). `HR Manager` does not see rates.
 
 2. **Seed masters** (Bench & Requirements workspace → Data):
    - `Work Authorization`: USC, GC, GC-EAD, H1B, H4-EAD, OPT-EAD, CPT, TN, L2-EAD.
@@ -106,23 +107,23 @@ bench --site racedog.example.com --force restore /path/to/backup.sql.gz --with-p
 
 3. **Backfill consultants**: on each `Employee`, set `deployment_status`,
    `primary_skill`, `visa_status`/`visa_expiry`, `availability_date`, `marketing_owner`.
-   Rates go in the manager-only section.
+   Rates go in the manager-only `Consultant Billing` record (Employee form → **Billing**).
 
 4. Open the **Bench & Requirements** workspace — the bench list, open-req board,
    and number cards are the recruiter landing surface.
 
 ---
 
-## Verify (matches the plan's go-live gates)
+## Verify
 
 Run `bench --site <site> console` or click through the Desk:
 
 - **Fixtures re-apply**: `bench --site <site> migrate` twice — second run is clean.
-- **Rate firewall (critical)**: log in as a `Recruiter` and confirm `Bill Rate`,
-  `Pay Rate`, and margin are **absent** on the Employee form, Client Requirement,
-  Submission, in list/report view, and via the REST API
-  (`/api/method/frappe.client.get_list?doctype=Employee&fields=["current_bill_rate"]`
-  should not return the value).
+- **Rate firewall (critical)**: log in as a `Recruiter` and confirm `Consultant Billing`
+  is not readable (form, list, report, REST API) and the `Client Requirement` rate fields
+  (`bill_rate`, `max_bill_rate`, `pay_rate_target`) are absent. Filtering Employee by
+  `current_bill_rate` should error, because that column is dropped on migrate. On a demo
+  site, `from racedog_hr.demo import verify; verify()` reports this per role.
 - **Double-submission**: create a `Submission`, then a second one with the same
   consultant + requirement → it is blocked. Same consultant + same client via a
   different requirement → RTR warning.

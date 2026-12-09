@@ -6,6 +6,8 @@ used to develop/verify the app. It runs on the **version-15** line for stability
 Files:
 - `apps.base.json` — public apps baked into the base image (erpnext, hrms).
 - `Dockerfile.racedog` — derived image: adds `racedog_hr` on top of the base via `bench get-app`.
+  It clones the `feat/racedog-hr-app` branch, which is behind `main`. Change `--branch` to
+  `main` to build the current code.
 - `racedog.yml` — compose stack (backend, frontend, workers, scheduler, db, redis) on port 8080.
 
 ## Build + run
@@ -41,8 +43,8 @@ type and `Gender` records before it needs them. If you seed manually:
 ```bash
 docker compose -f racedog.yml exec backend bench --site frontend console
 >>> from racedog_hr.demo import seed, verify
->>> seed()      # company, masters, 8 consultants, 5 requirements, 2 users
->>> verify()    # proves the rate firewall (recruiter hidden / manager visible)
+>>> seed()      # company, masters, 8 consultants, 5 requirements, submissions, timesheets, demo users
+>>> verify()    # reports rate access per demo role (recruiter, HR, manager, consultant)
 ```
 
 ## Notes

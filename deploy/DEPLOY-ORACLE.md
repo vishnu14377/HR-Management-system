@@ -36,7 +36,8 @@ Your team, managers, and consultants log in from any browser, anywhere — no VP
    - (Do this now so the certificate can be issued in Part 3.)
 
 5. **Confirm the app repo is public** — <https://github.com/vishnu14377/HR-Management-system>
-   must be **public** (the build pulls from it). Keeping it private? Ask me for the token variant.
+   must be **public** (the build pulls from it over HTTPS). A private repo needs a git
+   credential supplied to the image build.
 
 ---
 
@@ -105,4 +106,3 @@ sudo docker compose -f ~/racedog-compose.yml exec backend \
 - **Capacity:** the free ARM shape is popular — retry across Availability Domains if needed.
 - **Managed alternative:** if you'd rather never touch a server, Frappe Cloud (~$25–50/mo)
   pulls this same GitHub repo and handles backups/TLS/updates for you.
-- **Stuck on any step?** Paste the command output to me and I'll fix it — same as we did locally.

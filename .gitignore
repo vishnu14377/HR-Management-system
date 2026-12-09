@@ -1,12 +1,43 @@
+# OS / editor
 .DS_Store
+.idea/
+.vscode/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.egg-info/
 .eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build outputs
 dist/
 build/
-node_modules/
-.venv/
-*.log
 racedog_hr/public/dist/
+
+# JavaScript
+node_modules/
+
+# Environment files (keep the example template)
+.env
+.env.*
+!.env.example
+
+# Local databases, backups, logs
+*.sqlite
+*.sqlite3
+*.db
+*.sql.gz
+*.log
+
+# Tooling
 .gstack/
